@@ -20,10 +20,13 @@ function Assert-MoniHopBinary([string]$Path) {
         }
     } finally { $reader.Dispose() }
     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($Path)
-    if ($info.ProductName -cne 'MoniHop' -or $info.ProductVersion -cnotmatch '^\d+\.\d+\.\d+$') {
+    # Inno Setup pads its fixed-width version resource strings with spaces.
+    $name = ([string]$info.ProductName).TrimEnd([char]32)
+    $version = ([string]$info.ProductVersion).TrimEnd([char]32)
+    if ($name -cne 'MoniHop' -or $version -cnotmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z') {
         throw "Expected MoniHop product metadata and a stable version: $Path"
     }
-    return $info.ProductVersion
+    return $version
 }
 
 function Publish-MoniHopFile([string]$Path, [string]$Destination) {

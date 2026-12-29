@@ -252,10 +252,19 @@ cargo test --locked --all-targets -- --test-threads=1
 
 ```powershell
 cargo test --locked --test render_check -- --ignored --test-threads=1 --nocapture
-cargo test --locked --bin monihop-rust -- --ignored --test-threads=1 --nocapture
+cargo test --locked --bin monihop-rust -- --ignored --skip packaged_installer_passes_update_checks --test-threads=1 --nocapture
 ```
 
 首条命令只运行渲染验证。第二条运行主程序中默认跳过的桌面测试。系统快捷键注册和指针跳转需要额外启用。若需验证，在单独的 PowerShell 会话中分别将 `$env:MONIHOP_HOTKEY_TEST` 和 `$env:MONIHOP_JUMP_TEST` 设为 `'1'`，再运行第二条命令。测试会短暂注册组合键、移动鼠标指针并尝试恢复。测试时请勿操作鼠标。
+
+### 验证安装包
+
+在含安装器的构建完成后，输入实际生成的安装包路径。此项测试只读版本资源，不运行安装器。
+
+```powershell
+$env:MONIHOP_TEST_INSTALLER = (Resolve-Path '.\target\packages\MoniHop-2.0.0-Windows-x64-Installer.exe').Path
+cargo test --locked --bin monihop-rust packaged_installer_passes_update_checks -- --ignored
+```
 
 ### 真实桌面核对
 

@@ -144,6 +144,18 @@ fn wide_path(file: &Path) -> Vec<u16> {
     file.as_os_str().encode_wide().chain(Some(0)).collect()
 }
 
+// Inno Setup reserves fixed-width version resources and fills the unused
+// characters with spaces before the NUL. All other characters must match.
+fn resource_matches(value: &[u16], expected: &str) -> bool {
+    let Some(mut text) = value.strip_suffix(&[0]) else {
+        return false;
+    };
+    while let Some(shorter) = text.strip_suffix(&[0x20]) {
+        text = shorter;
+    }
+    text.iter().copied().eq(expected.encode_utf16())
+}
+
 fn verify_version(file: &Path, expected: &str) -> Result<()> {
     let path = wide_path(file);
     let name = PCWSTR(path.as_ptr());
@@ -189,8 +201,7 @@ fn verify_version(file: &Path, expected: &str) -> Result<()> {
         for [lang, cp] in translations.as_chunks::<2>().0 {
             let field = |name: &str, expected: &str| {
                 let key = format!(r"\StringFileInfo\{lang:04X}{cp:04X}\{name}");
-                query(&key, true)
-                    .is_some_and(|v| v.iter().copied().eq(expected.encode_utf16().chain(Some(0))))
+                query(&key, true).is_some_and(|v| resource_matches(v, expected))
             };
             if field("ProductName", "MoniHop") && field("ProductVersion", expected) {
                 return Ok(());
@@ -515,6 +526,39 @@ mod tests {
         fs::write(&update.incoming, b"changed").unwrap();
         assert_eq!(update.replace(|_| panic!("must not start")), Err(INVALID));
         assert_eq!(fs::read(&update.target).unwrap(), b"before");
+    }
+
+    #[test]
+    fn only_trailing_ascii_space_padding_is_allowed() {
+        let matches =
+            |value: &str| resource_matches(&value.encode_utf16().collect::<Vec<_>>(), "2.0.0");
+        assert!(matches("2.0.0\0"));
+        assert!(matches("2.0.0     \0"));
+        for bad in [
+            " 2.0.0\0",
+            "2.0.0\t\0",
+            "2.0.0",
+            "2.0.0\0x\0",
+            "2.0.0.1\0",
+            "2.0.0-beta\0",
+        ] {
+            assert!(!matches(bad));
+        }
+    }
+
+    #[test]
+    #[ignore = "requires the release installer path in MONIHOP_TEST_INSTALLER"]
+    fn packaged_installer_passes_update_checks() {
+        let path = PathBuf::from(std::env::var_os("MONIHOP_TEST_INSTALLER").unwrap());
+        let image = fs::read(&path).unwrap();
+        assert!(is_x64(&image));
+        let version = env!("CARGO_PKG_VERSION");
+        assert_eq!(
+            path.file_name().unwrap().to_string_lossy(),
+            Channel::Setup.filename(version)
+        );
+        verify_version(&path, version).unwrap();
+        assert_eq!(verify_version(&path, "0.0.0"), Err(INVALID));
     }
 
     #[test]
