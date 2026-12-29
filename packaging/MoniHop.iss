@@ -60,6 +60,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#PublishDirectory}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PublishDirectory}\MoniHop.install"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourcePath}\..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\assets\brand\monihop-mark.png"; DestDir: "{app}\assets\brand"; Flags: ignoreversion
 Source: "{#SourcePath}\..\docs\public\README.md"; DestDir: "{app}\docs\public"; Flags: ignoreversion

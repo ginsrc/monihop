@@ -19,6 +19,8 @@
 
 从源码运行请看下方的[构建步骤](#从源码运行)。
 
+**从 1.x 升级**　请先备份设置，在旧版中关闭开机启动（含管理员启动）并从托盘退出，再从 [GitHub Releases](https://github.com/ginsrc/monihop/releases/latest) 手动下载。安装版请确认原安装目录，便携版请解压到新文件夹。详见[升级说明](docs/public/user-guide.md#检查更新)。
+
 ## 第一次使用
 
 1. 用 `Win + P` 选择「扩展」。
@@ -92,4 +94,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\packaging\build.ps1 -WithI
 
 [反馈问题](https://github.com/ginsrc/monihop/issues)时请附上系统版本、屏幕排列与缩放比例、操作步骤及错误提示。截图请先遮住个人资料。
 
-[MIT License](LICENSE) · Copyright (c) 2026 ginsrc
+[MIT License](LICENSE) · [第三方许可](THIRD-PARTY-NOTICES.txt) · Copyright (c) 2026 ginsrc

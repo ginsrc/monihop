@@ -87,7 +87,7 @@ try {
     $binary = Get-Item -LiteralPath $products[0].executable
     $version = Assert-MoniHopBinary $binary.FullName
     $files = [ordered]@{ 'MoniHop.exe' = $binary.FullName }
-    foreach ($name in @('LICENSE', 'README.md', 'assets/brand/monihop-mark.png',
+    foreach ($name in @('LICENSE', 'THIRD-PARTY-NOTICES.txt', 'README.md', 'assets/brand/monihop-mark.png',
         'docs/public/README.md', 'docs/public/user-guide.md')) {
         $files[$name] = (Get-Item -LiteralPath (Join-Path $root $name)).FullName
     }
