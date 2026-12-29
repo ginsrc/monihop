@@ -9,9 +9,9 @@
 - **安装版** 使用文件名以 `Windows-x64-Installer.exe` 结尾的安装程序。按向导安装到当前用户目录，默认位置为 `%LOCALAPPDATA%\Programs\MoniHop`。完成后可选择立即运行，也可从开始菜单启动。
 - **便携版** 使用文件名以 `Windows-x64-Portable.zip` 结尾的压缩包。完整解压到可写文件夹，打开其中的 `MoniHop.exe`。请将便携版和安装版放在不同目录。
 
-从 1.x 安装版升级到 2.x 时，先在托盘退出旧程序，再运行新版安装器并确认原安装目录。安装器会在程序旁写入 `MoniHop.install`，供后续更新识别安装方式。不要把这个文件复制到便携版。
+1.x 更新器仅识别旧版文件名。首次升级至 2.x 时，请先备份设置，在旧版中关闭开机启动（含管理员启动），再从托盘退出，到 [GitHub Releases](https://github.com/ginsrc/monihop/releases/latest) 手动下载。便携版请解压到新文件夹。安装版请运行新版安装器并确认原安装目录。安装器会在程序旁写入 `MoniHop.install`，供后续更新识别安装方式。不要把这个文件复制到便携版。
 
-升级前请备份原设置。2.x 不执行 1.x 的自动投放规则。为避免旧卸载程序清除用户数据，2.x 会重建卸载记录。安装目录中未被新版覆盖的旧版文件可能会保留。
+2.x 不执行 1.x 的自动投放规则。为避免旧卸载程序清除用户数据，2.x 会重建卸载记录。安装目录中未被新版覆盖的旧版文件可能会保留。
 
 ## 选择面板
 
@@ -252,10 +252,19 @@ cargo test --locked --all-targets -- --test-threads=1
 
 ```powershell
 cargo test --locked --test render_check -- --ignored --test-threads=1 --nocapture
-cargo test --locked --bin monihop-rust -- --ignored --test-threads=1 --nocapture
+cargo test --locked --bin monihop-rust -- --ignored --skip packaged_installer_passes_update_checks --test-threads=1 --nocapture
 ```
 
 首条命令只运行渲染验证。第二条运行主程序中默认跳过的桌面测试。系统快捷键注册和指针跳转需要额外启用。若需验证，在单独的 PowerShell 会话中分别将 `$env:MONIHOP_HOTKEY_TEST` 和 `$env:MONIHOP_JUMP_TEST` 设为 `'1'`，再运行第二条命令。测试会短暂注册组合键、移动鼠标指针并尝试恢复。测试时请勿操作鼠标。
+
+### 验证安装包
+
+在含安装器的构建完成后，输入实际生成的安装包路径。此项测试只读版本资源，不运行安装器。
+
+```powershell
+$env:MONIHOP_TEST_INSTALLER = (Resolve-Path '.\target\packages\MoniHop-2.0.0-Windows-x64-Installer.exe').Path
+cargo test --locked --bin monihop-rust packaged_installer_passes_update_checks -- --ignored
+```
 
 ### 真实桌面核对
 
